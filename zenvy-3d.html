@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZENVY — ANTI UNIFORM</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#000;--surface:#0c0c0c;--card:#111;--border:rgba(255,255,255,0.08);
+  --white:#fff;--off-white:#e8e8e8;--grey:#888;--dark-grey:#333;
+  --fd:'Orbitron',monospace;--fh:'Bebas Neue',sans-serif;--fb:'Rajdhani',sans-serif;
+}
+html{scroll-behavior:smooth;cursor:none;}
+body{background:var(--bg);color:var(--white);font-family:var(--fb);overflow-x:hidden;}
+
+/* CURSOR */
+#cur{position:fixed;width:10px;height:10px;background:#fff;border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);mix-blend-mode:difference;transition:width .25s,height .25s;}
+#cur-r{position:fixed;width:36px;height:36px;border:1px solid rgba(255,255,255,0.35);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:left .1s ease,top .1s ease;}
+
+/* LOADER */
+#loader{position:fixed;inset:0;background:#000;z-index:99990;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .9s ease;}
+#loader.out{opacity:0;pointer-events:none;}
+.ld-logo{font-family:var(--fd);font-size:clamp(48px,10vw,96px);font-weight:900;letter-spacing:.3em;color:#fff;animation:ldpulse 1.4s ease-in-out infinite;}
+.ld-bar{width:0;height:1px;background:#fff;margin-top:28px;animation:ldbar 2s ease .4s forwards;}
+.ld-sub{font-family:var(--fb);font-size:12px;letter-spacing:.5em;color:rgba(255,255,255,.35);margin-top:18px;opacity:0;animation:fdin 1s ease 1.2s forwards;}
+@keyframes ldpulse{0%,100%{opacity:.7;}50%{opacity:1;text-shadow:0 0 60px rgba(255,255,255,.6);}}
+@keyframes ldbar{to{width:260px;}}
+@keyframes fdin{to{opacity:1;}}
+
+/* NAV */
+#nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:22px 60px;display:flex;align-items:center;justify-content:space-between;transition:all .4s ease;}
+#nav.s{background:rgba(0,0,0,.9);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);padding:14px 60px;}
+.nlogo{font-family:var(--fd);font-size:20px;font-weight:900;letter-spacing:.3em;color:#fff;text-decoration:none;}
+.nlinks{display:flex;gap:36px;list-style:none;}
+.nlinks a{font-family:var(--fb);font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.55);text-decoration:none;position:relative;transition:color .25s;}
+.nlinks a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:#fff;transition:width .3s ease;}
+.nlinks a:hover{color:#fff;}
+.nlinks a:hover::after{width:100%;}
+.ncart{font-family:var(--fb);font-size:11px;letter-spacing:.2em;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.2);padding:9px 20px;cursor:pointer;transition:all .3s;position:relative;}
+.ncart:hover{border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.06);}
+.ccount{position:absolute;top:-7px;right:-7px;background:#fff;color:#000;width:17px;height:17px;border-radius:50%;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+
+/* HERO */
+#hero{position:relative;height:100vh;display:flex;align-items:center;overflow:hidden;background:#000;}
+#bgcanvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;}
+.hero-c{position:relative;z-index:10;padding-left:9vw;}
+.h-eye{font-family:var(--fb);font-size:11px;letter-spacing:.55em;color:rgba(255,255,255,.35);text-transform:uppercase;margin-bottom:18px;opacity:0;transform:translateY(16px);}
+.h-ttl{font-family:var(--fd);font-size:clamp(64px,11vw,130px);font-weight:900;line-height:.88;letter-spacing:.04em;color:#fff;opacity:0;transform:translateY(36px);}
+.h-sub{display:block;font-family:var(--fh);font-size:clamp(22px,3.5vw,44px);letter-spacing:.45em;color:rgba(255,255,255,.38);font-weight:400;margin-top:12px;}
+.h-tag{font-family:var(--fb);font-size:clamp(13px,1.6vw,17px);font-weight:300;letter-spacing:.12em;color:rgba(255,255,255,.45);margin-top:22px;line-height:1.7;opacity:0;transform:translateY(16px);}
+.h-btns{display:flex;gap:14px;margin-top:38px;opacity:0;transform:translateY(16px);}
+.bp{font-family:var(--fb);font-size:11px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:#000;background:#fff;border:none;padding:15px 34px;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;}
+.bp::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transform:translateX(-100%);transition:transform .5s;}
+.bp:hover::before{transform:translateX(100%);}
+.bg2{font-family:var(--fb);font-size:11px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.28);padding:15px 34px;cursor:pointer;transition:all .3s;}
+.bg2:hover{border-color:rgba(255,255,255,.8);}
+.h-scr{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:10;opacity:0;}
+.scrl{font-size:9px;letter-spacing:.45em;color:rgba(255,255,255,.28);}
+.scrb{width:1px;height:44px;background:linear-gradient(to bottom,rgba(255,255,255,.5),transparent);animation:scra 2s ease-in-out infinite;}
+@keyframes scra{0%,100%{opacity:.3;}50%{opacity:.9;}}
+
+/* 3D hint */
+.hint-3d{position:absolute;bottom:90px;right:48px;z-index:10;font-family:var(--fb);font-size:10px;letter-spacing:.3em;color:rgba(255,255,255,.25);display:flex;align-items:center;gap:8px;}
+.hint-3d span{display:inline-block;width:22px;height:22px;border:1px solid rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;animation:spin360 4s linear infinite;}
+@keyframes spin360{to{transform:rotate(360deg);}}
+
+/* MARQUEE */
+.mq{padding:16px 0;background:rgba(255,255,255,.03);border-top:1px solid var(--border);border-bottom:1px solid var(--border);overflow:hidden;}
+.mq-t{display:flex;gap:50px;animation:mqa 22s linear infinite;white-space:nowrap;}
+.mq-i{font-family:var(--fh);font-size:16px;letter-spacing:.3em;color:rgba(255,255,255,.18);flex-shrink:0;}
+@keyframes mqa{0%{transform:translateX(0);}100%{transform:translateX(-50%)}}
+
+/* SHOP */
+#shop{padding:100px 60px;background:var(--bg);}
+.sh-hd{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:56px;}
+.sec-lbl{font-family:var(--fb);font-size:11px;letter-spacing:.5em;color:rgba(255,255,255,.28);text-transform:uppercase;margin-bottom:10px;}
+.sec-ttl{font-family:var(--fd);font-size:clamp(34px,5vw,62px);font-weight:700;letter-spacing:.07em;line-height:1;}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;}
+.pcard{background:var(--card);overflow:hidden;cursor:pointer;transition:all .4s;}
+.pcard:hover{background:#161616;}
+.pimgw{aspect-ratio:3/4;overflow:hidden;position:relative;background:#0a0a0a;}
+.pimg-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.55) 0%,transparent 60%);pointer-events:none;}
+.pimg-inner{width:70%;transition:transform .6s cubic-bezier(.25,.46,.45,.94);}
+.pcard:hover .pimg-inner{transform:scale(1.06);}
+.ptag{position:absolute;top:14px;left:14px;font-size:9px;letter-spacing:.3em;color:rgba(255,255,255,.5);background:rgba(0,0,0,.7);border:1px solid rgba(255,255,255,.08);padding:4px 9px;}
+.pinfo{padding:18px 22px 22px;}
+.pname{font-family:var(--fb);font-size:14px;font-weight:600;letter-spacing:.09em;color:#fff;margin-bottom:5px;}
+.pprice{font-family:var(--fd);font-size:15px;color:rgba(255,255,255,.65);letter-spacing:.04em;}
+.pctrls{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+.ssz{display:flex;gap:5px;}
+.szb{font-size:10px;letter-spacing:.08em;color:rgba(255,255,255,.38);background:transparent;border:1px solid rgba(255,255,255,.09);padding:5px 8px;cursor:pointer;transition:all .2s;font-family:var(--fb);}
+.szb:hover,.szb.a{color:#fff;border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.05);}
+.qarow{display:flex;align-items:center;gap:9px;}
+.qctl{display:flex;align-items:center;border:1px solid rgba(255,255,255,.1);}
+.qb{width:27px;height:27px;background:transparent;border:none;color:rgba(255,255,255,.5);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.qb:hover{background:rgba(255,255,255,.07);color:#fff;}
+.qn{font-family:var(--fb);font-size:12px;color:#fff;width:26px;text-align:center;}
+.acb{flex:1;font-family:var(--fb);font-size:10px;font-weight:700;letter-spacing:.25em;text-transform:uppercase;color:#000;background:#fff;border:none;padding:9px;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;}
+.acb::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transform:translateX(-100%);}
+.acb:hover{box-shadow:0 0 20px rgba(255,255,255,.25);}
+.acb:hover::after{animation:shim .45s ease forwards;}
+.acb.done{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);}
+@keyframes shim{to{transform:translateX(100%)}}
+
+/* ABOUT */
+#about{padding:110px 60px;background:#050505;position:relative;}
+.ab-in{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;max-width:1200px;margin:0 auto;}
+.ab-body{font-family:var(--fb);font-size:17px;font-weight:300;line-height:1.95;color:rgba(255,255,255,.48);margin-top:28px;}
+.ab-body strong{color:rgba(255,255,255,.88);font-weight:600;}
+.ab-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.05);border:1px solid var(--border);margin-top:44px;}
+.sbox{background:var(--card);padding:28px 20px;text-align:center;}
+.snum{font-family:var(--fd);font-size:38px;font-weight:700;color:#fff;display:block;}
+.slbl{font-size:9px;letter-spacing:.35em;color:rgba(255,255,255,.28);text-transform:uppercase;margin-top:5px;display:block;}
+.ab-vis{position:relative;height:480px;display:flex;align-items:center;justify-content:center;}
+.ar{position:absolute;border:1px solid rgba(255,255,255,.05);border-radius:50%;animation:ar 5s ease-in-out infinite;}
+.ar:nth-child(1){width:260px;height:260px;animation-delay:0s;}
+.ar:nth-child(2){width:380px;height:380px;animation-delay:1.2s;}
+.ar:nth-child(3){width:500px;height:500px;animation-delay:2.4s;}
+.ac{width:140px;height:140px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;flex-direction:column;position:relative;z-index:2;}
+.ac span:first-child{font-family:var(--fd);font-size:20px;font-weight:900;letter-spacing:.2em;}
+.ac span:last-child{font-size:8px;letter-spacing:.38em;color:rgba(255,255,255,.28);margin-top:4px;}
+@keyframes ar{0%,100%{opacity:.12;transform:scale(1);}50%{opacity:.3;transform:scale(1.025);}}
+
+/* CART SIDEBAR */
+#cart-sb{position:fixed;right:0;top:0;bottom:0;width:400px;background:rgba(8,8,8,.98);backdrop-filter:blur(30px);z-index:10000;transform:translateX(100%);transition:transform .4s cubic-bezier(.25,.46,.45,.94);border-left:1px solid var(--border);display:flex;flex-direction:column;}
+#cart-sb.o{transform:translateX(0);}
+.cov{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;opacity:0;pointer-events:none;transition:opacity .4s;}
+.cov.v{opacity:1;pointer-events:all;}
+.ch{padding:28px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.cht{font-family:var(--fd);font-size:16px;letter-spacing:.2em;}
+.chx{background:none;border:none;color:rgba(255,255,255,.45);font-size:22px;cursor:pointer;transition:color .2s;padding:4px;}
+.chx:hover{color:#fff;}
+.ci-list{flex:1;overflow-y:auto;padding:18px 28px;}
+.ci-list::-webkit-scrollbar{width:1px;}
+.ci-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);}
+.cempty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:180px;gap:10px;color:rgba(255,255,255,.2);font-size:12px;letter-spacing:.25em;}
+.ci{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.04);animation:sir .3s ease;}
+@keyframes sir{from{opacity:0;transform:translateX(16px);}to{opacity:1;transform:translateX(0);}}
+.ci-img{width:64px;height:80px;background:var(--card);flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.ci-d{flex:1;}
+.ci-n{font-size:12px;font-weight:600;letter-spacing:.07em;margin-bottom:3px;}
+.ci-m{font-size:10px;color:rgba(255,255,255,.3);letter-spacing:.1em;margin-bottom:6px;}
+.ci-p{font-family:var(--fd);font-size:14px;color:rgba(255,255,255,.75);}
+.ci-rm{background:none;border:none;color:rgba(255,255,255,.2);cursor:pointer;font-size:17px;padding:2px;transition:color .2s;}
+.ci-rm:hover{color:rgba(255,255,255,.7);}
+.cf{padding:22px 28px;border-top:1px solid var(--border);}
+.ctr{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+.ctl{font-size:11px;letter-spacing:.3em;color:rgba(255,255,255,.35);text-transform:uppercase;}
+.ctv{font-family:var(--fd);font-size:22px;font-weight:700;}
+.ckb{width:100%;font-family:var(--fb);font-size:12px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:#000;background:#fff;border:none;padding:16px;cursor:pointer;transition:all .3s;}
+.ckb:hover{box-shadow:0 0 30px rgba(255,255,255,.25);}
+
+/* SUCCESS MODAL */
+#smod{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .4s ease;}
+#smod.show{opacity:1;pointer-events:all;}
+.smbd{position:absolute;inset:0;background:rgba(0,0,0,.92);}
+.smbox{position:relative;background:#0a0a0a;border:1px solid rgba(255,255,255,.12);padding:56px 48px;max-width:440px;width:90%;text-align:center;animation:smpa .5s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes smpa{from{opacity:0;transform:scale(.82);}to{opacity:1;transform:scale(1);}}
+.smck{width:66px;height:66px;border:1px solid rgba(255,255,255,.25);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 26px;position:relative;}
+.smck::before{content:'';position:absolute;inset:-7px;border:1px solid rgba(255,255,255,.08);border-radius:50%;animation:ckr 2s ease infinite;}
+@keyframes ckr{0%,100%{transform:scale(1);opacity:.25;}50%{transform:scale(1.12);opacity:.7;}}
+.smck span{font-size:26px;color:#fff;}
+.smbr{font-family:var(--fd);font-size:26px;font-weight:900;letter-spacing:.3em;margin-bottom:14px;}
+.smdiv{width:36px;height:1px;background:rgba(255,255,255,.18);margin:18px auto;}
+.smtx{font-size:14px;line-height:1.85;color:rgba(255,255,255,.5);}
+.smtx strong{color:#fff;}
+.smcl{margin-top:32px;font-family:var(--fb);font-size:10px;letter-spacing:.35em;text-transform:uppercase;color:rgba(255,255,255,.35);background:none;border:1px solid rgba(255,255,255,.1);padding:11px 28px;cursor:pointer;transition:all .3s;}
+.smcl:hover{color:#fff;border-color:rgba(255,255,255,.4);}
+
+/* FOOTER */
+#footer{background:#090909;border-top:1px solid var(--border);padding:56px 60px;}
+.fi{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:56px;max-width:1200px;margin:0 auto;}
+.fc h4{font-size:9px;letter-spacing:.45em;color:rgba(255,255,255,.25);text-transform:uppercase;margin-bottom:18px;}
+.fc ul{list-style:none;display:flex;flex-direction:column;gap:9px;}
+.fc a{font-size:13px;color:rgba(255,255,255,.4);text-decoration:none;letter-spacing:.04em;transition:color .2s;}
+.fc a:hover{color:#fff;}
+.sl{display:flex;gap:12px;margin-top:20px;}
+.sli{width:34px;height:34px;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.35);text-decoration:none;font-size:11px;transition:all .3s;letter-spacing:.05em;}
+.sli:hover{border-color:rgba(255,255,255,.45);color:#fff;}
+.fb2{text-align:center;padding-top:36px;margin-top:36px;border-top:1px solid rgba(255,255,255,.04);font-size:10px;letter-spacing:.2em;color:rgba(255,255,255,.18);}
+.mbtn{position:fixed;bottom:28px;right:28px;width:42px;height:42px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.85);color:rgba(255,255,255,.45);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;z-index:1000;transition:all .3s;border-radius:50%;}
+.mbtn:hover,.mbtn.p{border-color:rgba(255,255,255,.5);color:#fff;}
+
+/* REVEAL */
+.rv{opacity:0;transform:translateY(32px);transition:opacity .8s ease,transform .8s ease;}
+.rv.in{opacity:1;transform:translateY(0);}
+.rvl{opacity:0;transform:translateX(-32px);transition:opacity .8s ease,transform .8s ease;}
+.rvl.in{opacity:1;transform:translateX(0);}
+
+/* COLOR PICKER */
+.color-picker{position:absolute;bottom:90px;left:50%;transform:translateX(-50%);z-index:10;display:flex;gap:10px;align-items:center;}
+.color-picker span{font-family:var(--fb);font-size:9px;letter-spacing:.35em;color:rgba(255,255,255,.3);margin-right:6px;}
+.cpick{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .3s;transform:scale(1);}
+.cpick:hover,.cpick.act{border-color:#fff;transform:scale(1.18);}
+
+/* RESPONSIVE */
+@media(max-width:1024px){.pgrid{grid-template-columns:repeat(2,1fr);}.ab-in{grid-template-columns:1fr;}.fi{grid-template-columns:1fr 1fr;}}
+@media(max-width:768px){.pgrid{grid-template-columns:1fr;}#shop,#about{padding:70px 20px;}.hero-c{padding-left:20px;padding-right:20px;}.h-btns{flex-direction:column;max-width:260px;}#nav{padding:16px 24px;}.nlinks{display:none;}#cart-sb{width:100%;}.fi{grid-template-columns:1fr 1fr;}.h-ttl{font-size:clamp(54px,14vw,90px);}}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-r"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-logo">ZENVY</div>
+  <div class="ld-bar"></div>
+  <div class="ld-sub">ANTI UNIFORM</div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#hero" class="nlogo">ZENVY</a>
+  <ul class="nlinks">
+    <li><a href="#hero">Home</a></li>
+    <li><a href="#shop">Shop</a></li>
+    <li><a href="#about">Collection</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#footer">Contact</a></li>
+  </ul>
+  <button class="ncart" onclick="toggleCart()">CART <span class="ccount" id="ccount">0</span></button>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="bgcanvas"></canvas>
+  <div class="hero-c">
+    <p class="h-eye" id="he">SS 2026 COLLECTION</p>
+    <h1 class="h-ttl" id="ht">ZEN<br>VY<span class="h-sub">ANTI UNIFORM</span></h1>
+    <p class="h-tag" id="htg">Designed For The Ones<br>Who Refuse To Blend In.</p>
+    <div class="h-btns" id="hb">
+      <button class="bp" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">SHOP NOW</button>
+      <button class="bg2" onclick="document.getElementById('about').scrollIntoView({behavior:'smooth'})">EXPLORE COLLECTION</button>
+    </div>
+  </div>
+
+  <!-- Color picker overlay -->
+  <div class="color-picker" id="cpicker">
+    <span>COLORWAY</span>
+    <div class="cpick act" style="background:#111111;" data-color="dark" onclick="setHoodieColor(this,'dark')"></div>
+    <div class="cpick" style="background:#f0ede8;" data-color="cream" onclick="setHoodieColor(this,'cream')"></div>
+    <div class="cpick" style="background:#1a1a3e;" data-color="navy" onclick="setHoodieColor(this,'navy')"></div>
+    <div class="cpick" style="background:#2d1b0e;" data-color="mocha" onclick="setHoodieColor(this,'mocha')"></div>
+    <div class="cpick" style="background:#1e2a1e;" data-color="forest" onclick="setHoodieColor(this,'forest')"></div>
+  </div>
+
+  <!-- 3D drag hint -->
+  <div class="hint-3d">
+    <span>⟳</span> DRAG TO ROTATE
+  </div>
+
+  <div class="h-scr" id="hs">
+    <span class="scrl">SCROLL</span>
+    <div class="scrb"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="mq">
+  <div class="mq-t" id="mqt">
+    <span class="mq-i">ANTI UNIFORM ·</span><span class="mq-i">ZENVY SS26 ·</span>
+    <span class="mq-i">REFUSE TO BLEND IN ·</span><span class="mq-i">DARK LUXURY ·</span>
+    <span class="mq-i">STREETWEAR EVOLVED ·</span><span class="mq-i">IDENTITY IS EVERYTHING ·</span>
+    <span class="mq-i">ANTI UNIFORM ·</span><span class="mq-i">ZENVY SS26 ·</span>
+    <span class="mq-i">REFUSE TO BLEND IN ·</span><span class="mq-i">DARK LUXURY ·</span>
+    <span class="mq-i">STREETWEAR EVOLVED ·</span><span class="mq-i">IDENTITY IS EVERYTHING ·</span>
+  </div>
+</div>
+
+<!-- SHOP -->
+<section id="shop">
+  <div class="sh-hd rv">
+    <div>
+      <p class="sec-lbl">SS 2026</p>
+      <h2 class="sec-ttl">THE<br>COLLECTION</h2>
+    </div>
+    <p style="font-size:12px;color:rgba(255,255,255,.25);letter-spacing:.1em;max-width:220px;text-align:right;line-height:1.9;">Six pieces. One statement.<br>Wear what you are.</p>
+  </div>
+  <div class="pgrid" id="pgrid"></div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="ab-in">
+    <div class="rvl">
+      <p class="sec-lbl">Our Identity</p>
+      <h2 class="sec-ttl" style="font-size:clamp(38px,5.5vw,68px);">MORE<br>THAN<br>FASHION</h2>
+      <div style="width:50px;height:1px;background:rgba(255,255,255,.25);margin:22px 0;"></div>
+      <p class="ab-body"><strong>ZENVY is more than fashion.</strong><br>It is identity, rebellion, and individuality.<br><br>Built for people who reject conformity and embrace presence. Every stitch is an act of resistance. Every silhouette a declaration.</p>
+      <div class="ab-stats">
+        <div class="sbox"><span class="snum">06</span><span class="slbl">Pieces</span></div>
+        <div class="sbox"><span class="snum">∞</span><span class="slbl">Identity</span></div>
+        <div class="sbox"><span class="snum">01</span><span class="slbl">Movement</span></div>
+      </div>
+    </div>
+    <div class="ab-vis rv">
+      <div class="ar"></div><div class="ar"></div><div class="ar"></div>
+      <div class="ac"><span>ZENVY</span><span>ANTI UNIFORM</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="fi">
+    <div class="fc">
+      <a class="nlogo" href="#" style="display:block;margin-bottom:14px;font-size:22px;">ZENVY</a>
+      <p style="font-size:11px;color:rgba(255,255,255,.22);letter-spacing:.15em;">ANTI UNIFORM · SS 2026</p>
+      <p style="font-size:12px;color:rgba(255,255,255,.18);margin-top:10px;line-height:1.9;max-width:220px;">Identity is not a trend. It is a statement that refuses to expire.</p>
+      <div class="sl">
+        <a class="sli" href="#">IG</a><a class="sli" href="#">TW</a>
+        <a class="sli" href="#">TK</a><a class="sli" href="#">PT</a>
+      </div>
+    </div>
+    <div class="fc"><h4>Shop</h4><ul>
+      <li><a href="#shop">New Arrivals</a></li><li><a href="#shop">Hoodies</a></li>
+      <li><a href="#shop">Outerwear</a></li><li><a href="#shop">Bottoms</a></li>
+    </ul></div>
+    <div class="fc"><h4>Brand</h4><ul>
+      <li><a href="#about">Our Story</a></li><li><a href="#about">The Movement</a></li>
+      <li><a href="#">Lookbook</a></li>
+    </ul></div>
+    <div class="fc"><h4>Support</h4><ul>
+      <li><a href="#">Size Guide</a></li><li><a href="#">Shipping</a></li>
+      <li><a href="#">Returns</a></li><li><a href="#">Contact</a></li>
+    </ul></div>
+  </div>
+  <div class="fb2">© 2026 ZENVY. ALL RIGHTS RESERVED. ANTI UNIFORM.</div>
+</footer>
+
+<!-- CART -->
+<div class="cov" id="cov" onclick="toggleCart()"></div>
+<div id="cart-sb">
+  <div class="ch"><span class="cht">YOUR CART</span><button class="chx" onclick="toggleCart()">×</button></div>
+  <div class="ci-list" id="cilist"></div>
+  <div class="cf">
+    <div class="ctr"><span class="ctl">Total</span><span class="ctv" id="ctotal">₹0</span></div>
+    <button class="ckb" onclick="checkout()">PLACE ORDER</button>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div id="smod">
+  <div class="smbd" onclick="closeSM()"></div>
+  <div class="smbox">
+    <div class="smck"><span>✓</span></div>
+    <div class="smbr">ZENVY</div>
+    <div class="smdiv"></div>
+    <p class="smtx">Your order has been successfully placed.<br><br><strong>Thank you for choosing the Anti Uniform movement.</strong><br><br>We don't ship clothes. We ship identity.</p>
+    <button class="smcl" onclick="closeSM()">CONTINUE SHOPPING</button>
+  </div>
+</div>
+
+<button class="mbtn" id="mbtn" onclick="toggleMusic()">♪</button>
+
+<script>
+// ── CURSOR ──────────────────────────────────────
+const cur = document.getElementById('cur');
+const curR = document.getElementById('cur-r');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function ac(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+  curR.style.left=rx+'px';curR.style.top=ry+'px';
+  requestAnimationFrame(ac);})();
+
+// ── LOADER ──────────────────────────────────────
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('loader').classList.add('out');
+    ['he','ht','htg','hb','hs'].forEach((id,i)=>{
+      setTimeout(()=>{
+        const el=document.getElementById(id);
+        if(el){el.style.transition='opacity .9s ease,transform .9s ease';
+          el.style.opacity='1';el.style.transform='none';}
+      },i*180);
+    });
+  },2100);
+});
+
+// ── NAVBAR SCROLL ───────────────────────────────
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('s',window.scrollY>50);
+});
+
+// ════════════════════════════════════════════════
+//  3D HOODIE — Full sculpted mesh with Three.js
+// ════════════════════════════════════════════════
+(function(){
+  const canvas = document.getElementById('bgcanvas');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x000000, 1);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x000000, 0.04);
+
+  const camera = new THREE.PerspectiveCamera(38, window.innerWidth/window.innerHeight, 0.1, 200);
+  camera.position.set(0, 0.5, 9);
+
+  // ── LIGHTING ──
+  const ambient = new THREE.AmbientLight(0xffffff, 0.08);
+  scene.add(ambient);
+  rimLight.intensity=2.2;
+
+  // Key light — warm top-left
+  const keyLight = new THREE.DirectionalLight(0xfff5e0, 2.8);
+  keyLight.position.set(-3, 6, 5);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(2048,2048);
+  keyLight.shadow.camera.near = 0.1;
+  keyLight.shadow.camera.far = 40;
+  scene.add(keyLight);
+
+  // Fill light — cool right
+  const fillLight = new THREE.DirectionalLight(0xc8d8ff, 0.9);
+  fillLight.position.set(4, 2, 3);
+  scene.add(fillLight);
+
+  // Rim light — back right
+  const rimLight = new THREE.DirectionalLight(0xffffff, 1.4);
+  rimLight.position.set(3, -1, -4);
+  scene.add(rimLight);
+
+  // Under glow
+  const underLight = new THREE.PointLight(0x4466ff, 0.4, 18);
+  underLight.position.set(0, -5, 2);
+  scene.add(underLight);
+
+  // ── HOODIE MATERIAL (fabric-like) ──
+  const hoodieColors = {
+    dark:   { color:0x141414, emissive:0x060606 },
+    cream:  { color:0xeae6dd, emissive:0x181510 },
+    navy:   { color:0x0d1030, emissive:0x050818 },
+    mocha:  { color:0x1e1208, emissive:0x100900 },
+    forest: { color:0x111b11, emissive:0x060d06 },
+  };
+
+  let currentColorKey = 'dark';
+
+  function makeFabricMat(colorKey){
+  const c = hoodieColors[colorKey];
+  const loader = new THREE.TextureLoader();
+
+  const fabricTexture = loader.load(
+    'https://threejs.org/examples/textures/terrain/grasslight-big.jpg'
+  );
+
+  fabricTexture.wrapS = THREE.RepeatWrapping;
+  fabricTexture.wrapT = THREE.RepeatWrapping;
+  fabricTexture.repeat.set(4,4);
+
+  return new THREE.MeshStandardMaterial({
+    color: c.color,
+    emissive: c.emissive,
+    roughness: 0.95,
+    metalness: 0.02,
+    map: fabricTexture,
+    bumpMap: fabricTexture,
+    bumpScale: 0.03,
+    side: THREE.FrontSide,
+  });
+}
+
+let fabricMat = makeFabricMat('dark');
+
+  // Seam / detail material
+  const seamMat = new THREE.MeshStandardMaterial({
+    color: 0x1a1a1a,
+    roughness: 0.95,
+    metalness: 0.0,
+  });
+
+  // Drawstring material
+  const cordMat = new THREE.MeshStandardMaterial({
+    color: 0x888888,
+    roughness: 0.6,
+    metalness: 0.05,
+  });
+
+  // ── HOODIE GROUP ──
+  const hoodieGroup = new THREE.Group();
+  scene.add(hoodieGroup);
+
+  // ─── BODY ───
+  // Main torso — slightly tapered shape using lathe
+  const bodyShape = new THREE.Shape();
+  bodyShape.moveTo(0, -3.6);
+  bodyShape.lineTo(2.0, -3.6);
+  bodyShape.lineTo(2.05, -3.2);
+  bodyShape.lineTo(2.08, -2.0);
+  bodyShape.lineTo(1.95, 0.0);
+  bodyShape.lineTo(1.85, 1.2);
+  bodyShape.lineTo(1.75, 2.0); // shoulder start
+  bodyShape.lineTo(0, 2.0);
+
+  const bodyGeom = new THREE.ShapeGeometry(bodyShape);
+
+  // Use ExtrudeGeometry for the body with depth
+  const extrudeSettings = { depth: 1.0, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.04, bevelSegments: 3 };
+  const bodyExtruded = new THREE.ExtrudeGeometry(bodyShape, extrudeSettings);
+  bodyExtruded.computeVertexNormals();
+
+  // Instead: build hoodie from parametric shapes
+  // ─── Main body — BoxGeometry with custom sculpting ───
+
+  // TORSO
+  const torsoGeo = new THREE.BoxGeometry(3.9, 4.8, 1.1, 4, 6, 4);
+  // Sculpt — taper bottom slightly
+  const tposArr = torsoGeo.attributes.position.array;
+  for(let i=0;i<tposArr.length;i+=3){
+    const y = tposArr[i+1];
+    const taper = 1 - Math.max(0,-y/4.8)*0.08;
+    tposArr[i] *= taper;
+    // Add slight puff to front
+    const fwd = tposArr[i+2];
+    if(fwd > 0) tposArr[i+2] += 0.04 * Math.cos((tposArr[i]/2.0)*Math.PI*0.5);
+  }
+  torsoGeo.attributes.position.needsUpdate = true;
+  torsoGeo.computeVertexNormals();
+  const torso = new THREE.Mesh(torsoGeo, fabricMat);
+  torso.position.set(0, -0.5, 0);
+  torso.castShadow = true;
+  torso.receiveShadow = true;
+  hoodieGroup.add(torso);
+
+  // WAISTBAND
+  const waistGeo = new THREE.CylinderGeometry(2.05, 2.0, 0.18, 32, 1, true);
+  const waist = new THREE.Mesh(waistGeo, seamMat);
+  waist.position.set(0, -2.95, 0);
+  hoodieGroup.add(waist);
+
+  // WAISTBAND rib lines
+  for(let i=0;i<12;i++){
+    const angle = (i/12)*Math.PI*2;
+    const ribGeo = new THREE.BoxGeometry(0.03, 0.18, 0.03);
+    const rib = new THREE.Mesh(ribGeo, seamMat);
+    rib.position.set(Math.cos(angle)*2.06, -2.95, Math.sin(angle)*2.06);
+    hoodieGroup.add(rib);
+  }
+
+  // ─── SHOULDERS ───
+  // Left shoulder bump
+  const shLGeo = new THREE.SphereGeometry(0.55, 16, 12, 0, Math.PI*2, 0, Math.PI*0.6);
+  const shL = new THREE.Mesh(shLGeo, fabricMat);
+  shL.position.set(-1.8, 1.85, 0);
+  shL.scale.set(1.2, 0.75, 1.1);
+  hoodieGroup.add(shL);
+
+  const shRGeo = new THREE.SphereGeometry(0.55, 16, 12, 0, Math.PI*2, 0, Math.PI*0.6);
+  const shR = new THREE.Mesh(shRGeo, fabricMat);
+  shR.position.set(1.8, 1.85, 0);
+  shR.scale.set(1.2, 0.75, 1.1);
+  hoodieGroup.add(shR);
+
+  // ─── SLEEVES ───
+  function makeSleeve(side){
+    const g = new THREE.Group();
+    // Upper arm
+    const upGeo = new THREE.CylinderGeometry(0.65, 0.58, 2.2, 32, 10);
+    // Sculpt sleeve curve
+    const upArr = upGeo.attributes.position.array;
+    for(let i=0;i<upArr.length;i+=3){
+      const y = upArr[i+1];
+      upArr[i+2] += Math.sin(y * 8) * 0.015;
+      // Slight outward bend
+      upArr[i] += side * 0.08 * (y/2.2 + 0.5);
+      upArr[i+2] += 0.06 * Math.sin((y/2.2)*Math.PI);
+    }
+    upGeo.attributes.position.needsUpdate = true;
+    upGeo.computeVertexNormals();
+    const upper = new THREE.Mesh(upGeo, fabricMat);
+    upper.castShadow = true;
+    g.add(upper);
+
+    // Elbow bend — CylinderGeometry at angle
+    const lowGeo = new THREE.CylinderGeometry(0.55, 0.48, 2.0, 14, 4);
+    const lower = new THREE.Mesh(lowGeo, fabricMat);
+    lower.position.set(side*0.25, -2.05, 0.12);
+    lower.rotation.z = side * 0.15;
+    lower.rotation.x = 0.12;
+    lower.castShadow = true;
+    g.add(lower);
+
+    // Cuff ribbing
+    const cuffGeo = new THREE.CylinderGeometry(0.5, 0.49, 0.22, 24, 1, true);
+    const cuff = new THREE.Mesh(cuffGeo, seamMat);
+    cuff.position.set(side*0.3, -3.08, 0.18);
+    cuff.rotation.z = side * 0.15;
+    cuff.rotation.x = 0.12;
+    g.add(cuff);
+
+    g.position.set(side*2.15, 0.9, 0);
+    g.rotation.z = side * 0.18;
+    return g;
+  }
+
+  const sleeveL = makeSleeve(-1);
+  const sleeveR = makeSleeve(1);
+  hoodieGroup.add(sleeveL);
+  hoodieGroup.add(sleeveR);
+
+  // ─── HOOD ───
+  // Hood base — large sphere flattened
+  const hoodBaseGeo = new THREE.SphereGeometry(1.32, 24, 18, 0, Math.PI*2, 0, Math.PI*0.65);
+  const hoodArr = hoodBaseGeo.attributes.position.array;
+  for(let i=0;i<hoodArr.length;i+=3){
+    // Flatten front
+    const x = hoodArr[i], z = hoodArr[i+2];
+    if(z > 0) hoodArr[i+2] *= 0.7;
+    // Widen sides
+    hoodArr[i] *= 1.12;
+    // Lower front edge
+    if(hoodArr[i+1] < 0) hoodArr[i+1] *= 0.85;
+  }
+  hoodBaseGeo.attributes.position.needsUpdate = true;
+  hoodBaseGeo.computeVertexNormals();
+  const hoodBase = new THREE.Mesh(hoodBaseGeo, fabricMat);
+  hoodBase.position.set(0, 2.2, -0.25);
+  hoodBase.scale.set(1,1,0.82);
+  hoodBase.castShadow = true;
+  hoodieGroup.add(hoodBase);
+
+  // Hood inner shadow — dark bowl
+  const hoodInnerGeo = new THREE.SphereGeometry(1.18, 20, 16, 0, Math.PI*2, 0, Math.PI*0.55);
+  const hoodInner = new THREE.Mesh(hoodInnerGeo, new THREE.MeshStandardMaterial({
+    color:0x000000, roughness:1.0, metalness:0, side:THREE.BackSide
+  }));
+  hoodInner.position.set(0, 2.2, -0.25);
+  hoodInner.scale.set(1.05, 0.98, 0.78);
+  hoodieGroup.add(hoodInner);
+
+  // Hood brim — flat torus arc
+  const brimGeo = new THREE.TorusGeometry(1.05, 0.055, 8, 30, Math.PI*1.1);
+  const brim = new THREE.Mesh(brimGeo, seamMat);
+  brim.position.set(0, 1.65, 0.6);
+  brim.rotation.x = -0.35;
+  brim.rotation.y = Math.PI;
+  hoodieGroup.add(brim);
+
+  // ─── KANGAROO POCKET ───
+  const pocketGeo = new THREE.BoxGeometry(2.4, 0.85, 0.12, 4, 2, 1);
+  // Round corners via vertex displacement
+  const pArr = pocketGeo.attributes.position.array;
+  for(let i=0;i<pArr.length;i+=3){
+    const x=pArr[i], y=pArr[i+1];
+    const r = 0.18;
+    if(Math.abs(x) > 1.2-r && Math.abs(y) > 0.425-r){
+      const dx = Math.abs(x)-(1.2-r), dy = Math.abs(y)-(0.425-r);
+      const d = Math.sqrt(dx*dx+dy*dy);
+      if(d > r){ pArr[i] *= (1-0.02); pArr[i+1] *= (1-0.02); }
+    }
+    // Add slight puffy look
+    pArr[i+2] += 0.03 * Math.cos((x/1.2)*Math.PI*0.5) * Math.cos((y/0.425)*Math.PI*0.5);
+  }
+  pocketGeo.attributes.position.needsUpdate = true;
+  pocketGeo.computeVertexNormals();
+  const pocket = new THREE.Mesh(pocketGeo, seamMat);
+  pocket.position.set(0, -1.5, 0.58);
+  hoodieGroup.add(pocket);
+
+  // Pocket stitching line
+  const pStitchGeo = new THREE.BoxGeometry(2.42, 0.02, 0.02);
+  const pStitchTop = new THREE.Mesh(pStitchGeo, new THREE.MeshStandardMaterial({color:0x333333,roughness:.9}));
+  pStitchTop.position.set(0, -1.075, 0.62);
+  hoodieGroup.add(pStitchTop);
+
+  // ─── CENTER SEAM ───
+  const seamGeo = new THREE.BoxGeometry(0.025, 4.2, 0.02);
+  const seam = new THREE.Mesh(seamGeo, new THREE.MeshStandardMaterial({color:0x333333,roughness:.9}));
+  seam.position.set(0, -0.4, 0.57);
+  hoodieGroup.add(seam);
+
+  // ─── DRAWSTRINGS ───
+  function makeDrawstring(side){
+    const curve = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(side*0.4, 1.68, 0.62),
+      new THREE.Vector3(side*0.9, 0.5, 0.7),
+      new THREE.Vector3(side*0.95, -0.3, 0.62)
+    );
+    const points = curve.getPoints(30);
+    const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 30, 0.018, 6, false);
+    const cord = new THREE.Mesh(geo, cordMat);
+    hoodieGroup.add(cord);
+    // Aglet (tip)
+    const agletGeo = new THREE.CylinderGeometry(0.028, 0.022, 0.12, 8);
+    const aglet = new THREE.Mesh(agletGeo, new THREE.MeshStandardMaterial({color:0x888888,roughness:.4,metalness:.3}));
+    aglet.position.copy(curve.getPoint(1));
+    aglet.rotation.x = 0.5*side;
+    hoodieGroup.add(aglet);
+  }
+  makeDrawstring(-1);
+  makeDrawstring(1);
+
+  // ─── LOGO EMBOSS on chest ───
+  // Slight raised rectangle simulating ZENVY patch
+  const logoGeo = new THREE.BoxGeometry(1.1, 0.22, 0.02);
+  const logoMat = new THREE.MeshPhysicalMaterial({
+  color:0x222222,
+  roughness:0.25,
+  metalness:0.4,
+  clearcoat:1,
+  clearcoatRoughness:0.1
+});
+  const logo = new THREE.Mesh(logoGeo, logoMat);
+  logo.position.set(0.75, 0.8, 0.57);
+  hoodieGroup.add(logo);
+
+  // ─── ENVIRONMENT / GROUND SHADOW ───
+  const groundGeo = new THREE.PlaneGeometry(24, 24);
+  const groundMat = new THREE.ShadowMaterial({opacity:0.35});
+  const ground = new THREE.Mesh(groundGeo, groundMat);
+  ground.rotation.x = -Math.PI/2;
+  ground.position.y = -3.8;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // ─── ATMOSPHERIC PARTICLES ───
+  const pc = 300;
+  const ppg = new THREE.BufferGeometry();
+  const ppa = new Float32Array(pc*3);
+  const psp = new Float32Array(pc);
+  for(let i=0;i<pc;i++){
+    ppa[i*3]   = (Math.random()-.5)*26;
+    ppa[i*3+1] = (Math.random()-.5)*16;
+    ppa[i*3+2] = (Math.random()-.5)*14-6;
+    psp[i] = 0.003 + Math.random()*0.006;
+  }
+  ppg.setAttribute('position', new THREE.BufferAttribute(ppa,3));
+  const pm = new THREE.PointsMaterial({color:0xffffff, size:0.018, transparent:true, opacity:0.25, sizeAttenuation:true});
+  const pts = new THREE.Points(ppg, pm);
+  scene.add(pts);
+
+  // ─── HORIZON LINES ───
+  function hLine(y,op){
+    const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-20,y,-3),new THREE.Vector3(20,y,-3)]);
+    const m=new THREE.LineBasicMaterial({color:0x1a1a1a,transparent:true,opacity:op});
+    scene.add(new THREE.Line(g,m));
+  }
+  hLine(3.2,.25); hLine(-3.6,.18);
+
+  // ─── MOUSE DRAG ORBIT ───
+  let isDragging = false;
+  let prevMouse = {x:0, y:0};
+  let targetRot = {x:0.08, y:0.15};
+  let currentRot = {x:0.08, y:0.15};
+  let autoRotate = true;
+  let autoTimer = null;
+
+  canvas.addEventListener('mousedown', e=>{
+    isDragging = true;
+    autoRotate = false;
+    prevMouse = {x:e.clientX, y:e.clientY};
+    clearTimeout(autoTimer);
+  });
+  canvas.addEventListener('mousemove', e=>{
+    if(!isDragging) return;
+    const dx = (e.clientX - prevMouse.x) * 0.007;
+    const dy = (e.clientY - prevMouse.y) * 0.004;
+    targetRot.y += dx;
+    targetRot.x = Math.max(-0.6, Math.min(0.6, targetRot.x + dy));
+    prevMouse = {x:e.clientX, y:e.clientY};
+  });
+  canvas.addEventListener('mouseup', ()=>{
+    isDragging = false;
+    autoTimer = setTimeout(()=>{ autoRotate = true; }, 3000);
+  });
+  canvas.addEventListener('mouseleave', ()=>{
+    isDragging = false;
+    autoTimer = setTimeout(()=>{ autoRotate = true; }, 3000);
+  });
+
+  // Touch support
+  let prevTouch = null;
+  canvas.addEventListener('touchstart', e=>{
+    isDragging = true; autoRotate = false;
+    prevTouch = {x:e.touches[0].clientX, y:e.touches[0].clientY};
+    clearTimeout(autoTimer);
+  });
+  canvas.addEventListener('touchmove', e=>{
+    if(!isDragging||!prevTouch) return;
+    e.preventDefault();
+    const dx = (e.touches[0].clientX - prevTouch.x)*0.007;
+    const dy = (e.touches[0].clientY - prevTouch.y)*0.004;
+    targetRot.y += dx;
+    targetRot.x = Math.max(-0.6,Math.min(0.6,targetRot.x+dy));
+    prevTouch = {x:e.touches[0].clientX, y:e.touches[0].clientY};
+  },{passive:false});
+  canvas.addEventListener('touchend',()=>{
+    isDragging = false;
+    autoTimer = setTimeout(()=>{ autoRotate = true; }, 3000);
+  });
+
+  // ─── COLOR CHANGE ───
+  window.setHoodieColor = function(btn, colorKey){
+    document.querySelectorAll('.cpick').forEach(b=>b.classList.remove('act'));
+    btn.classList.add('act');
+    currentColorKey = colorKey;
+    const c = hoodieColors[colorKey];
+    fabricMat.color.setHex(c.color);
+    fabricMat.emissive.setHex(c.emissive);
+    // Small bounce animation
+    gsap && gsap.to(hoodieGroup.scale, {x:1.04,y:1.04,z:1.04,duration:.15,yoyo:true,repeat:1});
+  };
+
+  // ─── SCROLL PARALLAX ───
+  let scrollY = 0;
+  window.addEventListener('scroll', ()=>{ scrollY = window.scrollY; });
+
+  // ─── ANIMATE ───
+  let tick = 0;
+  let floatPhase = 0;
+
+  function animate(){
+    requestAnimationFrame(animate);
+    tick += 0.005;
+    floatPhase += 0.008;
+    hoodieGroup.rotation.z = Math.sin(floatPhase * 0.4) * 0.03;
+    // Auto rotate
+    if(autoRotate){
+      targetRot.y += 0.004;
+    }
+
+    // Smooth follow
+    currentRot.x += (targetRot.x - currentRot.x) * 0.06;
+    currentRot.y += (targetRot.y - currentRot.y) * 0.06;
+
+    hoodieGroup.rotation.x = currentRot.x;
+    hoodieGroup.rotation.y = currentRot.y;
+
+    // Gentle float
+    hoodieGroup.position.y = Math.sin(floatPhase) * 0.14;
+
+    // Scroll pushback
+    const sNorm = Math.min(scrollY / window.innerHeight, 1);
+    hoodieGroup.position.z = -sNorm * 2.5;
+    hoodieGroup.scale.setScalar(Math.max(0.55, 1.0 - sNorm * 0.3));
+
+    // Breathing — subtle scale pulse
+    const breathe = 1 + Math.sin(tick * 0.7) * 0.004;
+    hoodieGroup.scale.x *= breathe;
+    hoodieGroup.scale.z *= breathe;
+
+    // Particles drift
+    const pp2 = pts.geometry.attributes.position;
+    for(let i=0;i<pc;i++){
+      pp2.array[i*3+1] += psp[i] * 0.35;
+      if(pp2.array[i*3+1] > 8) pp2.array[i*3+1] = -8;
+    }
+    pp2.needsUpdate = true;
+    pts.rotation.y = tick * 0.012;
+
+    // Atmospheric light pulse
+    keyLight.intensity = 2.8 + Math.sin(tick * 0.5) * 0.15;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', ()=>{
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+
+// ── SCROLL REVEAL ───────────────────────────────
+const revEls = document.querySelectorAll('.rv,.rvl');
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting) e.target.classList.add('in');});
+},{threshold:0.12});
+revEls.forEach(el=>obs.observe(el));
+
+// ── PRODUCTS ────────────────────────────────────
+const prods=[
+  {id:1,name:'Oversized Black Neon Hoodie',price:8999,tag:'BESTSELLER'},
+  {id:2,name:'Midnight Long Coat',price:14999,tag:'NEW'},
+  {id:3,name:'Shadow Street Cargo',price:7499,tag:'LIMITED'},
+  {id:4,name:'White Phantom Hoodie',price:8999,tag:'SS26'},
+  {id:5,name:'Obsidian Varsity Jacket',price:12999,tag:'EXCLUSIVE'},
+  {id:6,name:'Grey Luxe Street Tee',price:3999,tag:'ESSENTIALS'},
+];
+
+const svgIcons={
+  1:`<svg viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:55%;opacity:.5"><path d="M35 10 Q50 5 65 10 L80 35 L95 40 L90 55 L75 50 L73 110 L27 110 L25 50 L10 55 L5 40 L20 35 Z" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" fill="rgba(255,255,255,0.04)"/><path d="M35 10 Q50 18 65 10 Q58 30 50 32 Q42 30 35 10Z" stroke="rgba(255,255,255,0.3)" stroke-width="1" fill="rgba(255,255,255,0.07)"/></svg>`,
+  2:`<svg viewBox="0 0 100 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:55%;opacity:.5"><path d="M30 5 L20 30 L5 40 L8 60 L25 52 L22 135 L78 135 L75 52 L92 60 L95 40 L80 30 L70 5 L55 12 L50 20 L45 12 Z" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" fill="rgba(255,255,255,0.04)"/><line x1="50" y1="20" x2="50" y2="135" stroke="rgba(255,255,255,0.12)" stroke-width="1"/></svg>`,
+  3:`<svg viewBox="0 0 100 130" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:55%;opacity:.5"><path d="M25 5 L15 5 L10 130 L48 130 L48 70 L52 70 L52 130 L90 130 L85 5 L75 5 L50 15 Z" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" fill="rgba(255,255,255,0.04)"/><rect x="28" y="40" width="20" height="22" rx="2" stroke="rgba(255,255,255,0.25)" stroke-width="1" fill="rgba(255,255,255,0.04)"/></svg>`,
+  4:`<svg viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:55%;opacity:.5"><path d="M35 10 Q50 5 65 10 L80 35 L95 40 L90 55 L75 50 L73 110 L27 110 L25 50 L10 55 L5 40 L20 35 Z" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" fill="rgba(255,255,255,0.06)"/></svg>`,
+  5:`<svg viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:55%;opacity:.5"><path d="M35 8 L18 28 L5 35 L8 60 L25 52 L24 112 L76 112 L75 52 L92 60 L95 35 L82 28 L65 8 L55 16 L50 18 L45 16 Z" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" fill="rgba(255,255,255,0.04)"/></svg>`,
+  6:`<svg viewBox="0 0 100 110" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:55%;opacity:.5"><path d="M38 8 Q50 4 62 8 L80 25 L95 28 L90 48 L75 42 L74 102 L26 102 L25 42 L10 48 L5 28 L20 25 Z" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" fill="rgba(255,255,255,0.04)"/></svg>`,
+};
+
+const qtys={}, szs={};
+prods.forEach(p=>{qtys[p.id]=1;szs[p.id]='M';});
+
+function renderProds(){
+  const g=document.getElementById('pgrid');
+  g.innerHTML='';
+  prods.forEach(p=>{
+    const bg=['#0a0a0a','#080810','#080a08','#0d0d0d','#0a0808','#0c0c0c'][p.id-1];
+    const d=document.createElement('div');
+    d.className='pcard rv';
+    d.innerHTML=`
+      <div class="pimgw" style="background:${bg};display:flex;align-items:center;justify-content:center;">
+        ${svgIcons[p.id]}
+        <div class="ptag">${p.tag}</div>
+        <div class="pimg-overlay"></div>
+      </div>
+      <div class="pinfo">
+        <div class="pname">${p.name}</div>
+        <div class="pprice">₹${p.price.toLocaleString('en-IN')}</div>
+        <div class="pctrls">
+          <div class="ssz" id="sz-${p.id}">
+            ${['XS','S','M','L','XL'].map(s=>`<button class="szb${szs[p.id]===s?' a':''}" onclick="selSz(${p.id},'${s}',this)">${s}</button>`).join('')}
+          </div>
+          <div class="qarow">
+            <div class="qctl">
+              <button class="qb" onclick="chgQty(${p.id},-1)">−</button>
+              <span class="qn" id="qn-${p.id}">${qtys[p.id]}</span>
+              <button class="qb" onclick="chgQty(${p.id},1)">+</button>
+            </div>
+            <button class="acb" id="ab-${p.id}" onclick="addCart(${p.id})">ADD TO CART</button>
+          </div>
+        </div>
+      </div>`;
+    g.appendChild(d);
+    obs.observe(d);
+  });
+}
+renderProds();
+
+function selSz(id,sz,btn){
+  szs[id]=sz;
+  document.querySelectorAll(`#sz-${id} .szb`).forEach(b=>b.classList.remove('a'));
+  btn.classList.add('a');
+}
+function chgQty(id,d){
+  qtys[id]=Math.max(1,qtys[id]+d);
+  const el=document.getElementById('qn-'+id);
+  if(el) el.textContent=qtys[id];
+}
+
+// ── CART ────────────────────────────────────────
+let cart=[];
+function addCart(id){
+  const p=prods.find(x=>x.id===id);
+  const ex=cart.find(x=>x.id===id&&x.size===szs[id]);
+  if(ex) ex.qty+=qtys[id];
+  else cart.push({id,name:p.name,price:p.price,size:szs[id],qty:qtys[id]});
+  updateCart();
+  const btn=document.getElementById('ab-'+id);
+  if(btn){btn.textContent='ADDED ✓';btn.classList.add('done');
+    setTimeout(()=>{btn.textContent='ADD TO CART';btn.classList.remove('done');},1800);}
+}
+function updateCart(){
+  const count=cart.reduce((a,i)=>a+i.qty,0);
+  document.getElementById('ccount').textContent=count;
+  const list=document.getElementById('cilist');
+  if(cart.length===0){
+    list.innerHTML=`<div class="cempty"><div style="font-size:32px;opacity:.3">∅</div><p>YOUR CART IS EMPTY</p></div>`;
+  } else {
+    list.innerHTML=cart.map((item,idx)=>`
+      <div class="ci">
+        <div class="ci-img" style="font-size:28px;opacity:.4;">${['🧥','🧣','👖','👕','🧥','👕'][item.id-1]}</div>
+        <div class="ci-d">
+          <div class="ci-n">${item.name}</div>
+          <div class="ci-m">SIZE: ${item.size} · QTY: ${item.qty}</div>
+          <div class="ci-p">₹${(item.price*item.qty).toLocaleString('en-IN')}</div>
+        </div>
+        <button class="ci-rm" onclick="rmCart(${idx})">×</button>
+      </div>`).join('');
+  }
+  const total=cart.reduce((a,i)=>a+i.price*i.qty,0);
+  document.getElementById('ctotal').textContent='₹'+total.toLocaleString('en-IN');
+}
+function rmCart(idx){cart.splice(idx,1);updateCart();}
+function toggleCart(){
+  document.getElementById('cart-sb').classList.toggle('o');
+  document.getElementById('cov').classList.toggle('v');
+}
+function checkout(){
+  if(!cart.length) return;
+  cart=[];updateCart();toggleCart();
+  setTimeout(()=>document.getElementById('smod').classList.add('show'),350);
+}
+function closeSM(){document.getElementById('smod').classList.remove('show');}
+updateCart();
+
+// ── MUSIC ────────────────────────────────────────
+let aCtx=null,playing=false,oscs=[],gn=null;
+function toggleMusic(){
+  const btn=document.getElementById('mbtn');
+  if(!playing){
+    aCtx=new(window.AudioContext||window.webkitAudioContext)();
+    gn=aCtx.createGain();gn.gain.setValueAtTime(0,aCtx.currentTime);
+    gn.gain.linearRampToValueAtTime(0.055,aCtx.currentTime+2);
+    gn.connect(aCtx.destination);
+    [55,82.5,110,165].forEach((f,i)=>{
+      const o=aCtx.createOscillator(),og=aCtx.createGain();
+      o.type=i%2===0?'sine':'triangle';
+      o.frequency.setValueAtTime(f,aCtx.currentTime);
+      og.gain.setValueAtTime(0.25,aCtx.currentTime);
+      o.connect(og);og.connect(gn);o.start();oscs.push(o);
+    });
+    playing=true;btn.textContent='♫';btn.classList.add('p');
+  } else {
+    if(gn){gn.gain.linearRampToValueAtTime(0,aCtx.currentTime+1);
+      setTimeout(()=>oscs.forEach(o=>{try{o.stop();}catch(e){}}),1100);}
+    oscs=[];playing=false;btn.textContent='♪';btn.classList.remove('p');
+  }
+}
+</script>
+</body>
+</html>
